@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aegis &amp; Ember — Card Duel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" aria-label="Aegis and Ember card duel game">
+  <div class="felt-glow glow-a"></div><div class="felt-glow glow-b"></div>
+  <header id="topbar">
+    <div class="brand"><span class="brand-mark">◆</span> AEGIS <em>&amp;</em> EMBER</div>
+    <div id="match-meta"><span id="round-label">ROUND 1</span><span class="dot">•</span><span id="streak-label">WIN STREAK 0</span><span class="dot">•</span><span id="score-label">SCORE 0</span></div>
+    <div class="top-actions"><button id="sound-btn" class="mini-btn" title="Toggle sound (M)">♪ SOUND</button><button id="help-btn" class="mini-btn" title="How to play (H)">? RULES</button></div>
+  </header>
+
+  <section id="enemy-zone" class="fighter-zone">
+    <div class="fighter-card enemy-card">
+      <div class="avatar enemy-avatar"><span>♜</span></div>
+      <div class="fighter-info">
+        <div class="fighter-name">KAEL, THE CINDER WARDEN <span id="enemy-intent" class="intent">INTENT: ?</span></div>
+        <div class="hp-row"><span class="hp-heart">♥</span><div class="hp-track"><div id="enemy-hp-fill" class="hp-fill enemy-fill"></div><span id="enemy-hp-text" class="hp-text">30 / 30</span></div><span id="enemy-shield" class="shield-badge">🛡 0</span></div>
+        <div class="pips" id="enemy-pips" aria-label="Enemy energy"></div>
+      </div>
+      <div class="deck-stack"><div class="deck-back">◆</div><span id="enemy-deck-count">DECK 19</span></div>
+    </div>
+    <div id="enemy-hand" class="enemy-hand" aria-label="Opponent hand"></div>
+  </section>
+
+  <section id="arena">
+    <div class="arena-ring"></div>
+    <div id="played-enemy" class="played-slot"></div>
+    <div id="versus">
+      <div id="combo-meter"><span>CHAIN</span><strong id="combo-value">×0</strong><small id="combo-suit">same suit = +2 dmg</small></div>
+      <div id="turn-banner">YOUR TURN</div>
+      <div id="battle-log">Play a card, or press E to end your turn.</div>
+    </div>
+    <div id="played-player" class="played-slot"></div>
+    <div id="fx-layer"></div>
+  </section>
+
+  <section id="player-zone" class="fighter-zone">
+    <div id="player-hand" class="player-hand" aria-label="Your hand"></div>
+    <div class="player-bar">
+      <div class="fighter-card player-card">
+        <div class="avatar player-avatar"><span>♞</span></div>
+        <div class="fighter-info">
+          <div class="fighter-name">YOU — EMBER DUELIST <span id="player-status" class="status-chip">READY</span></div>
+          <div class="hp-row"><span class="hp-heart">♥</span><div class="hp-track"><div id="player-hp-fill" class="hp-fill player-fill"></div><span id="player-hp-text" class="hp-text">30 / 30</span></div><span id="player-shield" class="shield-badge">🛡 0</span></div>
+          <div class="pips" id="player-pips" aria-label="Your energy"></div>
+        </div>
+        <div class="deck-stack"><div class="deck-back player-deck">◆</div><span id="player-deck-count">DECK 19</span></div>
+      </div>
+      <div class="turn-controls">
+        <div id="energy-readout"><strong id="energy-now">3</strong><span>/ <span id="energy-max">3</span> ENERGY</span></div>
+        <button id="end-turn-btn">END TURN <kbd>E</kbd></button>
+        <div class="hint">Click a card · keys 1–7 play · H rules</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="title-screen" class="overlay">
+    <div class="title-panel">
+      <div class="title-suits"><span class="suit-ember">▲</span><span class="suit-tide">●</span><span class="suit-thorn">✦</span><span class="suit-star">★</span></div>
+      <h1>AEGIS <em>&amp;</em> EMBER</h1>
+      <p class="tagline">A one-on-one card duel of chains, shields and nerve.</p>
+      <div class="title-cards" id="title-cards"></div>
+      <div class="difficulty-row" role="group" aria-label="Difficulty">
+        <button class="diff-btn" data-diff="casual">CASUAL<small>Kael 26 HP</small></button>
+        <button class="diff-btn selected" data-diff="duelist">DUELIST<small>Kael 30 HP</small></button>
+        <button class="diff-btn" data-diff="warden">WARDEN<small>Kael 36 HP · smarter</small></button>
+      </div>
+      <button id="start-btn">▶ &nbsp;START THE DUEL</button>
+      <p class="title-rules">Spend energy to play cards. Chain the same suit for <b>+2 damage</b> each link.<br>Shield absorbs hits · break Kael's guard before he breaks yours.</p>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="end-panel">
+      <div id="end-icon">★</div>
+      <h2 id="end-title">VICTORY</h2>
+      <p id="end-subtitle">The Cinder Warden yields the table.</p>
+      <div class="end-stats">
+        <div><strong id="stat-score">0</strong><span>SCORE</span></div>
+        <div><strong id="stat-rounds">1</strong><span>ROUNDS</span></div>
+        <div><strong id="stat-chain">×0</strong><span>BEST CHAIN</span></div>
+        <div><strong id="stat-streak">0</strong><span>WIN STREAK</span></div>
+      </div>
+      <button id="rematch-btn">↻ &nbsp;REMATCH</button>
+      <button id="menu-btn" class="ghost-btn">Back to title</button>
+    </div>
+  </div>
+
+  <div id="help-screen" class="overlay hidden">
+    <div class="help-panel">
+      <h2>How the duel works</h2>
+      <ul>
+        <li><b>Energy</b> — you start each turn refilled; your maximum grows by 1 every round (up to 6).</li>
+        <li><b>Chain</b> — playing cards of the same suit back-to-back adds +2 damage per link. Switching suit resets it.</li>
+        <li><b>Shield 🛡</b> — absorbs damage before health, then fades at the start of your next turn.</li>
+        <li><b>Suits</b> — ▲ Ember burns, ● Tide draws and heals, ✦ Thorn pierces shield, ★ Star is wild and counts as any suit.</li>
+        <li><b>Intent</b> — Kael telegraphs his strongest affordable card. Shield up before a big hit lands.</li>
+        <li><b>Keys</b> — 1–7 play a card, E ends turn, M mutes, H closes this panel.</li>
+      </ul>
+      <button id="help-close-btn">CLOSE</button>
+    </div>
+  </div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
